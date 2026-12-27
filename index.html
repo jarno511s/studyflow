@@ -8,26 +8,51 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10131c;color:#f4f5fa;font-family:Arial,sans-serif}
-header{padding:30px 8%;border-bottom:1px solid #292e3d}
-header h1{margin:0;color:#9b8cff}
-header p{color:#9ba3b7}
-main{max-width:1000px;margin:40px auto;padding:20px}
+header{padding:28px 7%;border-bottom:1px solid #292e3d}
+header h1{margin:0;color:#a998ff;font-size:30px}
+header p,.muted{color:#9ba3b7}
+main{max-width:1100px;margin:35px auto;padding:20px}
+h2,h3{margin-top:0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.card{background:#1b2030;padding:22px;border-radius:14px;margin-bottom:20px}
-.stat{font-size:30px;font-weight:bold;color:#a998ff}
-input,button{padding:13px;border-radius:8px;border:0}
-input{background:#292f40;color:white;min-width:0}
+.card,.panel{background:#1b2030;padding:22px;border-radius:15px;margin-bottom:20px}
+.stat{font-size:30px;font-weight:bold;color:#a998ff;margin-top:8px}
+input,select,textarea,button{
+padding:12px;border:0;border-radius:8px;font:inherit
+}
+input,select,textarea{background:#292f40;color:white;width:100%}
+textarea{resize:vertical;min-height:75px}
 button{background:#8975ed;color:white;cursor:pointer}
 button:hover{opacity:.85}
-form{display:flex;gap:10px}
-form input{flex:1}
-ul{list-style:none;padding:0}
-li{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #303548}
-li span{flex:1}
-.done{text-decoration:line-through;color:#777}
-.delete{background:#b84b62;padding:8px 12px}
-small{color:#9ba3b7}
-@media(max-width:600px){.stats{grid-template-columns:1fr}form{flex-direction:column}}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;color:#b9bfd0;font-size:13px;margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:6px}
+.designs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.design{padding:14px 5px;border:2px solid transparent;text-align:center;border-radius:12px;cursor:pointer}
+.design input{display:none}
+.design.selected{border-color:#a998ff}
+.design span{font-size:27px;display:block;margin-bottom:7px}
+.focus{background:linear-gradient(135deg,#263653,#405b82)}
+.creative{background:linear-gradient(135deg,#45345f,#8058a5)}
+.goals{background:linear-gradient(135deg,#285448,#43856d)}
+.taskgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.task{background:#222a3b;border-radius:14px;overflow:hidden}
+.hero{height:105px;display:flex;align-items:center;justify-content:center;font-size:43px}
+.taskbody{padding:16px}
+.taskbody p{color:#aab1c2;line-height:1.5}
+.taskbody h3{margin-bottom:8px}
+.taskbody button{margin:5px 5px 0 0;padding:8px 10px}
+.done{opacity:.6}
+.done h3{text-decoration:line-through}
+.folderline{display:flex;gap:10px;margin-bottom:12px}
+.folderline input{flex:1}
+.folderpath{color:#a998ff;font-size:12px;margin-bottom:10px}
+.empty{color:#929aaf;padding:20px 0}
+@media(max-width:600px){
+.stats{grid-template-columns:1fr}
+.formgrid{grid-template-columns:1fr}
+.full{grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -35,9 +60,10 @@ small{color:#9ba3b7}
 <h1>StudyFlow.</h1>
 <p>Your personal productivity ecosystem.</p>
 </header>
+
 <main>
 <h2>Dashboard</h2>
-<p><small>Organize your studies, projects and ideas.</small></p>
+<p class="muted">Organize your studies, projects and ideas.</p>
 
 <div class="stats">
 <div class="card">Total Tasks<div class="stat" id="total">0</div></div>
@@ -45,70 +71,236 @@ small{color:#9ba3b7}
 <div class="card">Progress<div class="stat" id="progress">0%</div></div>
 </div>
 
-<div class="card">
-<h3>Add a new task</h3>
-<form id="taskForm">
-<input id="taskInput" placeholder="What needs to be done?" required>
-<button type="submit">Add Task +</button>
-</form>
+<section class="panel">
+<h2>📁 Folder Management</h2>
+<div class="folderline">
+<input id="folderName" placeholder="New folder name">
 </div>
+<div class="folderline">
+<select id="parentFolder">
+<option value="">Main folder (no parent)</option>
+</select>
+<button id="addFolder">Create folder +</button>
+</div>
+<p class="muted">Create nested folders for your studies and projects.</p>
+</section>
 
-<div class="card">
-<h3>My Tasks</h3>
-<ul id="taskList"></ul>
-<p id="empty">No tasks yet. Add your first task!</p>
+<section class="panel">
+<h2>＋ Create New Task</h2>
+<form id="taskForm" class="formgrid">
+<div class="field full">
+<label>Task name</label>
+<input id="taskInput" placeholder="What needs to be done?" required>
 </div>
+<div class="field full">
+<label>Description</label>
+<textarea id="taskDescription" placeholder="Add some details..."></textarea>
+</div>
+<div class="field">
+<label>Folder</label>
+<select id="taskFolder"></select>
+</div>
+<div class="field">
+<label>Title image</label>
+<div class="designs" id="designs">
+<label class="design focus selected">
+<input type="radio" name="design" value="focus" checked>
+<span>🚀</span>Focus
+</label>
+<label class="design creative">
+<input type="radio" name="design" value="creative">
+<span>💡</span>Creative
+</label>
+<label class="design goals">
+<input type="radio" name="design" value="goals">
+<span>🎯</span>Goals
+</label>
+</div>
+</div>
+<button class="full" type="submit">Create Task +</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>My Tasks</h2>
+<div class="field">
+<label>Filter by folder</label>
+<select id="filterFolder"></select>
+</div>
+<br>
+<div id="taskList" class="taskgrid"></div>
+<p id="empty" class="empty">No tasks yet. Create your first task!</p>
+</section>
 </main>
 
 <script>
-let tasks=JSON.parse(localStorage.getItem("studyflow-tasks")||"[]");
-const list=document.getElementById("taskList");
+const TASK_KEY="studyflow-tasks";
+const FOLDER_KEY="studyflow-folders";
+
+let tasks=JSON.parse(localStorage.getItem(TASK_KEY)||"[]");
+let folders=JSON.parse(localStorage.getItem(FOLDER_KEY)||"[]");
+
+// Keep compatibility with existing tasks.
+tasks=tasks.map(t=>({
+...t,
+description:t.description||"",
+folder:t.folder||"",
+design:t.design||"focus",
+done:!!t.done
+}));
+
+const $=id=>document.getElementById(id);
 
 function save(){
-localStorage.setItem("studyflow-tasks",JSON.stringify(tasks));
+localStorage.setItem(TASK_KEY,JSON.stringify(tasks));
+localStorage.setItem(FOLDER_KEY,JSON.stringify(folders));
 render();
 }
 
-function render(){
-list.innerHTML="";
-tasks.forEach((task,index)=>{
-const li=document.createElement("li");
-const check=document.createElement("input");
-check.type="checkbox";
-check.checked=task.done;
-check.addEventListener("change",()=>{
-tasks[index].done=check.checked;
-save();
+function folderOptions(parent="",depth=0){
+let result="";
+folders.filter(f=>f.parent===parent).forEach(f=>{
+result+=`<option value="${f.id}">${"　".repeat(depth)}📁 ${escapeText(f.name)}</option>`;
+result+=folderOptions(f.id,depth+1);
 });
-const span=document.createElement("span");
-span.textContent=task.text;
-if(task.done)span.className="done";
-const del=document.createElement("button");
-del.textContent="Delete";
-del.className="delete";
-del.addEventListener("click",()=>{
-tasks.splice(index,1);
-save();
-});
-li.append(check,span,del);
-list.appendChild(li);
-});
-const done=tasks.filter(t=>t.done).length;
-document.getElementById("total").textContent=tasks.length;
-document.getElementById("completed").textContent=done;
-document.getElementById("progress").textContent=
-(tasks.length?Math.round(done/tasks.length*100):0)+"%";
-document.getElementById("empty").hidden=tasks.length>0;
+return result;
 }
 
-document.getElementById("taskForm").addEventListener("submit",e=>{
-e.preventDefault();
-const input=document.getElementById("taskInput");
-tasks.push({text:input.value.trim(),done:false});
-input.value="";
+function escapeText(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function updateFolders(){
+const options=folderOptions();
+$("parentFolder").innerHTML=
+'<option value="">Main folder (no parent)</option>'+options;
+$("taskFolder").innerHTML=
+'<option value="">No folder</option>'+options;
+$("filterFolder").innerHTML=
+'<option value="all">All folders</option><option value="">No folder</option>'+options;
+}
+
+function folderName(id){
+return folders.find(f=>f.id===id)?.name||"No folder";
+}
+
+$("addFolder").addEventListener("click",()=>{
+const name=$("folderName").value.trim();
+if(!name)return alert("Please enter a folder name.");
+
+const parent=$("parentFolder").value;
+folders.push({
+id:"folder-"+Date.now(),
+name,
+parent
+});
+
+$("folderName").value="";
+updateFolders();
 save();
 });
 
+$("designs").addEventListener("change",e=>{
+if(e.target.name!=="design")return;
+document.querySelectorAll(".design").forEach(el=>
+el.classList.remove("selected"));
+e.target.closest(".design").classList.add("selected");
+});
+
+$("taskForm").addEventListener("submit",e=>{
+e.preventDefault();
+const name=$("taskInput").value.trim();
+if(!name)return;
+
+const design=document.querySelector(
+'input[name="design"]:checked'
+).value;
+
+tasks.push({
+id:Date.now(),
+text:name,
+description:$("taskDescription").value.trim(),
+folder:$("taskFolder").value,
+design,
+done:false
+});
+
+$("taskInput").value="";
+$("taskDescription").value="";
+save();
+});
+
+function render(){
+const filter=$("filterFolder").value;
+const visible=tasks.filter(t=>
+filter==="all"||t.folder===filter
+);
+
+$("taskList").innerHTML="";
+visible.forEach(task=>{
+const card=document.createElement("article");
+card.className="task"+(task.done?" done":"");
+
+const icons={
+focus:"🚀",creative:"💡",goals:"🎯"
+};
+const folder=folderName(task.folder);
+const hero=document.createElement("div");
+hero.className="hero "+task.design;
+hero.textContent=icons[task.design]||"🚀";
+
+const body=document.createElement("div");
+body.className="taskbody";
+
+const title=document.createElement("h3");
+title.textContent=task.text;
+
+const description=document.createElement("p");
+description.textContent=task.description||"No description.";
+
+const path=document.createElement("div");
+path.className="folderpath";
+path.textContent="📁 "+folder;
+
+const status=document.createElement("p");
+status.textContent=task.done?"✓ Completed":"○ In progress";
+
+const toggle=document.createElement("button");
+toggle.textContent=task.done?"Undo":"Complete";
+toggle.addEventListener("click",()=>{
+task.done=!task.done;
+save();
+});
+
+const remove=document.createElement("button");
+remove.textContent="Delete";
+remove.style.background="#b84b62";
+remove.addEventListener("click",()=>{
+if(confirm("Delete this task?")){
+tasks=tasks.filter(t=>t.id!==task.id);
+save();
+}
+});
+
+body.append(title,description,path,status,toggle,remove);
+card.append(hero,body);
+$("taskList").appendChild(card);
+});
+
+const done=tasks.filter(t=>t.done).length;
+$("total").textContent=tasks.length;
+$("completed").textContent=done;
+$("progress").textContent=
+(tasks.length?Math.round(done/tasks.length*100):0)+"%";
+$("empty").hidden=visible.length>0;
+}
+
+$("filterFolder").addEventListener("change",render);
+
+updateFolders();
 render();
 </script>
 </body>
