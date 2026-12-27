@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow – Productivity Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:#f4f5fa;font-family:Arial,sans-serif}
+header{padding:30px 8%;border-bottom:1px solid #292e3d}
+header h1{margin:0;color:#9b8cff}
+header p{color:#9ba3b7}
+main{max-width:1000px;margin:40px auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:#1b2030;padding:22px;border-radius:14px;margin-bottom:20px}
+.stat{font-size:30px;font-weight:bold;color:#a998ff}
+input,button{padding:13px;border-radius:8px;border:0}
+input{background:#292f40;color:white;min-width:0}
+button{background:#8975ed;color:white;cursor:pointer}
+button:hover{opacity:.85}
+form{display:flex;gap:10px}
+form input{flex:1}
+ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #303548}
+li span{flex:1}
+.done{text-decoration:line-through;color:#777}
+.delete{background:#b84b62;padding:8px 12px}
+small{color:#9ba3b7}
+@media(max-width:600px){.stats{grid-template-columns:1fr}form{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>StudyFlow.</h1>
+<p>Your personal productivity ecosystem.</p>
+</header>
+<main>
+<h2>Dashboard</h2>
+<p><small>Organize your studies, projects and ideas.</small></p>
+
+<div class="stats">
+<div class="card">Total Tasks<div class="stat" id="total">0</div></div>
+<div class="card">Completed<div class="stat" id="completed">0</div></div>
+<div class="card">Progress<div class="stat" id="progress">0%</div></div>
+</div>
+
+<div class="card">
+<h3>Add a new task</h3>
+<form id="taskForm">
+<input id="taskInput" placeholder="What needs to be done?" required>
+<button type="submit">Add Task +</button>
+</form>
+</div>
+
+<div class="card">
+<h3>My Tasks</h3>
+<ul id="taskList"></ul>
+<p id="empty">No tasks yet. Add your first task!</p>
+</div>
+</main>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem("studyflow-tasks")||"[]");
+const list=document.getElementById("taskList");
+
+function save(){
+localStorage.setItem("studyflow-tasks",JSON.stringify(tasks));
+render();
+}
+
+function render(){
+list.innerHTML="";
+tasks.forEach((task,index)=>{
+const li=document.createElement("li");
+const check=document.createElement("input");
+check.type="checkbox";
+check.checked=task.done;
+check.addEventListener("change",()=>{
+tasks[index].done=check.checked;
+save();
+});
+const span=document.createElement("span");
+span.textContent=task.text;
+if(task.done)span.className="done";
+const del=document.createElement("button");
+del.textContent="Delete";
+del.className="delete";
+del.addEventListener("click",()=>{
+tasks.splice(index,1);
+save();
+});
+li.append(check,span,del);
+list.appendChild(li);
+});
+const done=tasks.filter(t=>t.done).length;
+document.getElementById("total").textContent=tasks.length;
+document.getElementById("completed").textContent=done;
+document.getElementById("progress").textContent=
+(tasks.length?Math.round(done/tasks.length*100):0)+"%";
+document.getElementById("empty").hidden=tasks.length>0;
+}
+
+document.getElementById("taskForm").addEventListener("submit",e=>{
+e.preventDefault();
+const input=document.getElementById("taskInput");
+tasks.push({text:input.value.trim(),done:false});
+input.value="";
+save();
+});
+
+render();
+</script>
+</body>
+</html>
